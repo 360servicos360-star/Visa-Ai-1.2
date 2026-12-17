@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>VISA AI</title>
+<style>
+:root{--navy:#102b50;--blue:#1677c8;--ink:#17263a;--muted:#64748b;--line:#e4eaf1}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;letter-spacing:1.5px}.brand small{display:block;color:#b9d5ef;font-size:10px}
+main{max-width:760px;margin:auto;padding:18px}
+.hero{background:linear-gradient(130deg,#102b50,#175b91);color:white;border-radius:20px;padding:25px;margin-bottom:16px}
+.hero h1{font-size:32px;line-height:1.1;margin:8px 0}.hero p{color:#d9eafa}
+.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:800;color:#3985bd}.hero .eyebrow{color:#a9d9ff}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:19px;margin:14px 0}
+h2{font-size:20px;margin:4px 0 14px}.muted,.hint{color:var(--muted);font-size:13px}
+button,a.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:11px;padding:13px 15px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#edf4fb;color:#1d5688;border:1px solid #d7e6f4}
+.full{width:100%;margin:5px 0}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 145px}
+.status{background:#f5f9fd;border:1px solid #e4eff8;border-radius:12px;padding:14px;margin:14px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}
+.item{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.item:last-child{border:0}
+.tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:#edf4fb;height:max-content;white-space:nowrap}
+.tag.yes{background:#e8f8ef;color:#187344}.tag.none{background:#fff2e8;color:#a34b13}
+.notice{background:#fff8e9;border:1px solid #f1dfb7;color:#76501c;border-radius:12px;padding:14px;font-size:13px}
+footer{text-align:center;color:#8290a2;font-size:11px;padding:18px}
+@media(max-width:480px){.hero h1{font-size:29px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ VISA AI<small>ANGOLA → PORTUGAL</small></div><span style="font-size:11px">PROTÓTIPO 1.0</span></header>
+<main>
+<section class="hero"><div class="eyebrow">ASSISTENTE DE AGENDAMENTO</div><h1>Acompanhe as consultas de vagas.</h1><p>Organize as verificações do portal VFS Portugal, registe resultados e receba lembretes.</p><a class="btn primary" style="background:white;color:#102b50" href="https://visa.vfsglobal.com/ago/en/prt/login" target="_blank" rel="noopener">Abrir portal VFS ↗</a></section>
+<section class="card"><div class="eyebrow">PAINEL</div><h2>Estado da consulta</h2><div class="status"><strong id="st">Pronto para consultar</strong><p class="muted" id="desc">Abra o portal, conclua a verificação de segurança e consulte a disponibilidade manualmente.</p></div>
+<div class="row"><button class="primary" id="open">Iniciar consulta</button><button class="secondary" id="yes">Registar: há vagas</button><button class="secondary" id="no">Registar: sem vagas</button></div>
+<p class="hint">A aplicação não lê nem controla o portal. Registe aqui o resultado que observar no site oficial.</p></section>
+<section class="card"><div class="eyebrow">LEMBRETES</div><h2>Próxima verificação</h2><label for="mins">Lembrar a cada</label><select id="mins"><option value="15">15 minutos</option><option value="30" selected>30 minutos</option><option value="60">1 hora</option><option value="120">2 horas</option></select>
+<button class="primary full" id="remind">Ativar lembretes</button><button class="secondary full" id="notify">Ativar notificações</button><p class="hint" id="remindInfo">Os lembretes funcionam enquanto esta página estiver aberta. O Android pode suspender páginas em segundo plano.</p></section>
+<section class="card"><div class="eyebrow">HISTÓRICO</div><div style="display:flex;justify-content:space-between;align-items:center"><h2>Consultas registadas</h2><button class="secondary" id="clear">Limpar</button></div><div id="history" class="muted">Ainda não existem registos.</div></section>
+<section class="notice"><strong>Segurança:</strong> não introduza palavras-passe, códigos, dados de passaporte ou dados bancários nesta aplicação. Faça login apenas no domínio oficial da VFS. CAPTCHA e verificações de segurança são sempre concluídos manualmente. Esta versão não deteta vagas automaticamente nem garante alertas em segundo plano.</section>
+<footer>VISA AI · Protótipo independente · Não afiliado à VFS Global</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='visa-ai-v1-history';let timer=null;
+function get(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}render()}
+function add(type,label){let a=get();a.unshift({type,label,at:new Date().toLocaleString('pt-PT')});save(a.slice(0,40))}
+function render(){let a=get();$('history').innerHTML=a.length?a.map(x=>'<div class="item"><div><b>'+x.label+'</b><br><span class="muted">'+x.at+'</span></div><span class="tag '+x.type+'">'+(x.type==='yes'?'Há vagas':x.type==='no'?'Sem vagas':'Consulta')+'</span></div>').join(''):'Ainda não existem registos.'}
+function alertUser(title,body){if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body})}
+$('open').onclick=()=>{add('check','Consulta iniciada');$('st').textContent='Consulta iniciada';$('desc').textContent='Conclua a verificação no portal e consulte as vagas manualmente.';window.open('https://visa.vfsglobal.com/ago/en/prt/login','_blank')};
+$('yes').onclick=()=>{add('yes','Utilizador registou: há vagas');$('st').textContent='Vagas registadas';$('desc').textContent='Confirme os detalhes diretamente no portal oficial.';alertUser('VISA AI','Registou que existem vagas. Confirme no portal.')};
+$('no').onclick=()=>{add('no','Utilizador registou: sem vagas');$('st').textContent='Sem vagas disponíveis';$('desc').textContent='Resultado guardado. Aguarde o próximo lembrete para consultar novamente.'};
+$('clear').onclick=()=>{if(confirm('Apagar o histórico guardado neste dispositivo?'))save([])};
+$('notify').onclick=async()=>{if(!('Notification'in window)){alert('Este navegador não suporta notificações.');return}let p=await Notification.requestPermission();alert(p==='granted'?'Notificações ativadas.':'Permissão não concedida.')};
+$('remind').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('remind').textContent='Ativar lembretes';$('remindInfo').textContent='Lembretes desativados.';return}let m=Number($('mins').value);timer=setInterval(()=>{alertUser('VISA AI — Hora de consultar','Abra o portal VFS e verifique manualmente a disponibilidade.');add('check','Lembrete para verificar vagas')},m*60000);$('remind').textContent='Desativar lembretes';$('remindInfo').textContent='Lembretes ativos a cada '+m+' minutos enquanto esta página estiver aberta.'};
+render();
+</script>
+</body></html>
